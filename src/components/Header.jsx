@@ -1,120 +1,114 @@
-import { useState } from 'react'
-import { scrollToSection } from '../utils/navigation'
+import { useEffect, useState } from 'react'
+import { profile } from '../data/profile'
+
+const links = [
+  { id: 'projets', label: 'Projets' },
+  { id: 'parcours', label: 'Parcours' },
+  { id: 'contact', label: 'Contact' },
+]
 
 const Header = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [active, setActive] = useState('')
 
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen)
-  }
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
 
-  const handleNavClick = (sectionId) => {
-    scrollToSection(sectionId)
-    setIsMenuOpen(false) // Ferme le menu mobile après clic
-  }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id)
+        })
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    )
+    ;['accueil', ...links.map((l) => l.id)].forEach((id) => {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    })
+
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      observer.disconnect()
+    }
+  }, [])
 
   return (
-    <header className="bg-white shadow-lg sticky top-0 z-50 w-full">
-      <div className="w-full max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
-        <div className="flex justify-between items-center h-20">
-          <div className="flex-shrink-0">
-            <button 
-              onClick={() => handleNavClick('#accueil')}
-              className="flex items-center space-x-2 cursor-pointer hover:scale-105 transition-transform duration-300"
-            >
-              {/* Logo SVG personnalisé */}
-              <div className="w-12 h-12 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg flex items-center justify-center shadow-lg">
-                <svg className="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 2L13.09 8.26L20 9L13.09 9.74L12 16L10.91 9.74L4 9L10.91 8.26L12 2Z"/>
-                  <path d="M8 12L9 15L12 14L15 15L16 12L15 9L12 10L9 9L8 12Z"/>
-                </svg>
-              </div>
-              <span className="text-3xl font-bold bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent">
-                Portfolio
-              </span>
-            </button>
-          </div>
-          
-          {/* Navigation desktop */}
-          <nav className="hidden md:block">
-            <ul className="flex space-x-10">
-              <li>
-                <button 
-                  onClick={() => handleNavClick('#accueil')}
-                  className="text-gray-700 hover:text-blue-600 px-4 py-3 text-lg font-medium transition-colors duration-300"
-                >
-                  Accueil
-                </button>
-              </li>
-              <li>
-                <button 
-                  onClick={() => handleNavClick('#a-propos')}
-                  className="text-gray-700 hover:text-blue-600 px-4 py-3 text-lg font-medium transition-colors duration-300"
-                >
-                  À propos
-                </button>
-              </li>
-              <li>
-                <button 
-                  onClick={() => handleNavClick('#projects')}
-                  className="text-gray-700 hover:text-blue-600 px-4 py-3 text-lg font-medium transition-colors duration-300"
-                >
-                  Projets
-                </button>
-              </li>
-              <li>
-                <button 
-                  onClick={() => handleNavClick('#contact')}
-                  className="text-gray-700 hover:text-blue-600 px-4 py-3 text-lg font-medium transition-colors duration-300"
-                >
-                  Contact
-                </button>
-              </li>
-            </ul>
-          </nav>
+    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4">
+      <div
+        className={`mx-auto flex max-w-6xl items-center justify-between rounded-full border px-4 py-2.5 transition-all duration-500 sm:px-5 ${
+          scrolled || open
+            ? 'border-line bg-ink/80 backdrop-blur-xl'
+            : 'border-transparent bg-transparent'
+        }`}
+      >
+        <a href="#accueil" className="group flex items-center gap-3" onClick={() => setOpen(false)}>
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-paper font-mono text-xs font-medium text-ink transition-colors group-hover:bg-accent">
+            VP
+          </span>
+          <span className="hidden text-sm font-medium sm:block">{profile.name}</span>
+        </a>
 
-          {/* Bouton menu mobile */}
-          <button 
-            className="md:hidden flex flex-col justify-center items-center w-8 h-8 space-y-1"
-            onClick={toggleMenu}
-            aria-label="Toggle menu"
+        <nav className="hidden items-center gap-1 md:flex">
+          {links.map((link) => (
+            <a
+              key={link.id}
+              href={`#${link.id}`}
+              className={`rounded-full px-4 py-1.5 text-sm transition-colors ${
+                active === link.id ? 'bg-raised text-paper' : 'text-muted hover:text-paper'
+              }`}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <a
+            href={profile.cv}
+            download
+            className="hidden rounded-full bg-paper px-4 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-accent sm:block"
           >
-            <span className={`w-8 h-0.5 bg-gray-900 transition-all duration-300 ${isMenuOpen ? 'rotate-45 translate-y-2' : ''}`}></span>
-            <span className={`w-8 h-0.5 bg-gray-900 transition-all duration-300 ${isMenuOpen ? 'opacity-0' : ''}`}></span>
-            <span className={`w-8 h-0.5 bg-gray-900 transition-all duration-300 ${isMenuOpen ? '-rotate-45 -translate-y-2' : ''}`}></span>
+            CV
+          </a>
+          <button
+            className="grid h-9 w-9 place-items-center rounded-full border border-line md:hidden"
+            onClick={() => setOpen(!open)}
+            aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-expanded={open}
+          >
+            <span className="relative block h-3 w-4">
+              <span className={`absolute left-0 h-px w-4 bg-paper transition-all ${open ? 'top-1.5 rotate-45' : 'top-0'}`} />
+              <span className={`absolute left-0 h-px w-4 bg-paper transition-all ${open ? 'top-1.5 -rotate-45' : 'top-3'}`} />
+            </span>
           </button>
         </div>
-
-        {/* Menu mobile */}
-        <div className={`md:hidden ${isMenuOpen ? 'block' : 'hidden'}`}>
-          <div className="px-4 pt-4 pb-6 space-y-2 bg-white border-t border-gray-200">
-            <button 
-              onClick={() => handleNavClick('#accueil')}
-              className="block w-full text-left px-4 py-3 text-lg font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 rounded-md transition-colors duration-300"
-            >
-              Accueil
-            </button>
-            <button 
-              onClick={() => handleNavClick('#a-propos')}
-              className="block w-full text-left px-4 py-3 text-lg font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 rounded-md transition-colors duration-300"
-            >
-              À propos
-            </button>
-            <button 
-              onClick={() => handleNavClick('#projects')}
-              className="block w-full text-left px-4 py-3 text-lg font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 rounded-md transition-colors duration-300"
-            >
-              Projets
-            </button>
-            <button 
-              onClick={() => handleNavClick('#contact')}
-              className="block w-full text-left px-4 py-3 text-lg font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 rounded-md transition-colors duration-300"
-            >
-              Contact
-            </button>
-          </div>
-        </div>
       </div>
+
+      {open && (
+        <nav className="mx-auto mt-2 max-w-6xl rounded-3xl border border-line bg-ink/95 p-2 backdrop-blur-xl md:hidden">
+          {links.map((link) => (
+            <a
+              key={link.id}
+              href={`#${link.id}`}
+              onClick={() => setOpen(false)}
+              className="block rounded-2xl px-4 py-3 text-lg text-paper hover:bg-raised"
+            >
+              {link.label}
+            </a>
+          ))}
+          <a
+            href={profile.cv}
+            download
+            className="mt-1 block rounded-2xl bg-paper px-4 py-3 text-lg font-medium text-ink"
+          >
+            Télécharger le CV
+          </a>
+        </nav>
+      )}
     </header>
   )
 }

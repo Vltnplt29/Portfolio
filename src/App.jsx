@@ -1,21 +1,37 @@
-import { useState } from 'react'
+import { useEffect } from 'react'
 
-// Composants
 import Header from './components/Header'
 import Hero from './components/Hero'
-import About from './components/About'
 import Projects from './components/Projects'
+import About from './components/About'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 
 function App() {
+  // Fait apparaître les éléments .reveal quand ils entrent dans l'écran
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible')
+            observer.unobserve(entry.target)
+          }
+        })
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    )
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <div className="grain min-h-screen">
       <Header />
-      <main className="flex-1">
+      <main>
         <Hero />
-        <About />
         <Projects />
+        <About />
         <Contact />
       </main>
       <Footer />
