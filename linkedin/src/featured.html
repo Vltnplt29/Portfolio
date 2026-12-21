@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="shared.css"><style>
+body{width:1200px;height:627px;position:relative}
+.glow{position:absolute;width:640px;height:640px;border-radius:50%;right:-160px;top:-200px;filter:blur(110px);opacity:.22}
+.left{position:absolute;left:64px;top:56px;bottom:56px;width:470px;display:flex;flex-direction:column}
+.kicker{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;gap:12px;align-items:center}
+.kicker .st{color:var(--paper);border:1px solid rgb(255 255 255/.14);border-radius:999px;padding:5px 12px;display:inline-flex;gap:8px;align-items:center;letter-spacing:.08em}
+.kicker .st i{width:8px;height:8px;border-radius:50%;display:inline-block}
+h1{margin-top:28px;font-size:76px;font-weight:500;letter-spacing:-.04em;line-height:1}
+.tagline{margin-top:14px;font-size:34px;line-height:1.1;color:var(--paper);opacity:.85}
+.stats{margin-top:auto;display:flex;gap:40px}
+.stats dd{font-size:42px;font-weight:500;letter-spacing:-.03em}
+.stats dt{font-size:15px;color:var(--muted);margin-top:2px}
+.tags{margin-top:28px;display:flex;flex-wrap:wrap;gap:8px}
+.tags span{font-size:14px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;color:var(--paper)}
+.shot{position:absolute;left:590px;top:96px;width:760px;border-radius:14px;overflow:hidden;border:1px solid rgb(255 255 255/.12);box-shadow:0 40px 80px rgb(0 0 0/.6);background:var(--surface)}
+.bar{height:34px;display:flex;gap:8px;align-items:center;padding:0 14px;border-bottom:1px solid var(--line)}
+.bar i{width:11px;height:11px;border-radius:50%;background:#2a2a30}
+.bar span{margin-left:14px;font-size:13px;color:var(--muted)}
+.shot img{display:block;width:100%}
+.sig{position:absolute;right:40px;top:40px;font-size:14px;color:var(--muted)}
+</style></head><body>
+<div class="grid"></div><div class="glow" id="glow"></div>
+<div class="left">
+  <div class="kicker mono"><span id="year"></span><span class="st"><i id="sti"></i><span id="status"></span></span></div>
+  <h1 id="title"></h1><p class="tagline serif" id="tagline"></p>
+  <dl class="stats" id="stats"></dl>
+  <div class="tags mono" id="tags"></div>
+</div>
+<div class="shot"><div class="bar"><i></i><i></i><i></i><span class="mono" id="url"></span></div><img id="img"></div>
+<div class="sig mono">Valentin Philippart · valcore-portfolio.netlify.app</div>
+<div class="grain"></div>
+<script>
+const P={
+ praxcard:{t:'Praxcard',tl:'Cartes de fidélité digitales dans Apple & Google Wallet',y:'SaaS B2B · 2026',s:'En ligne',a:'#8b5cf6',img:'praxcard-desktop.png',u:'praxcard.com',st:[['3','applications'],['650+','commits'],['100+','tests']],tg:['Vue 3','TypeScript','Laravel','PostgreSQL','Stripe','PWA']},
+ finwise:{t:'Finwise',tl:'Plateforme de formation au trading',y:'Full-stack · 2025 — 2026',s:'En ligne',a:'#2ef07f',img:'finwise-desktop.png',u:'finwise.trade',st:[['2','applications'],['Live','démo en ligne']],tg:['Vue 3','Pinia','Laravel','Filament','API REST']},
+ panda:{t:'Panda Wallet',tl:'Wallet crypto multichaîne, architecture monorepo',y:'Architecture · 2026',s:'En développement',a:'#a3e635',img:'panda-wallet-cover.png',u:'extension Chrome',st:[['19','paquets'],['100%','TypeScript'],['CI','validée']],tg:['TypeScript','React','Turborepo','Vitest','Web3']}
+};
+const p=P[new URLSearchParams(location.search).get('id')];
+const $=id=>document.getElementById(id);
+$('title').textContent=p.t;$('tagline').textContent=p.tl;$('year').textContent=p.y;$('status').textContent=p.s;
+$('sti').style.background=p.a;$('glow').style.background=p.a;$('url').textContent=p.u;$('img').src='../../public/images/'+p.img;
+$('stats').innerHTML=p.st.map(([v,l])=>`<div><dd>${v}</dd><dt>${l}</dt></div>`).join('');
+$('tags').innerHTML=p.tg.map(t=>`<span>${t}</span>`).join('');
+</script>
+</body></html>
